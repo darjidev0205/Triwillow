@@ -5,6 +5,7 @@ import { generateSecureToken, hashToken } from "@/lib/ids";
 import { writeAuditLog, createNotification } from "@/lib/auth/session";
 import { sendTransactionalEmail } from "@/emails/send-email";
 import { brandConfig } from "@/config/brand";
+import { getInternPortalBaseUrl } from "@/lib/app-url";
 import {
   buildOnboardingEmailContent,
   generateOrGetOfferLetterForIntern,
@@ -502,13 +503,7 @@ export async function sendAuthorizedInternInvite(params: {
   }
 
   const settings = await getCompanySettings();
-  const configuredBase =
-    process.env.INTERN_PORTAL_URL ||
-    process.env.NEXT_PUBLIC_INTERN_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    params.origin ||
-    settings.website;
-  const baseUrl = configuredBase.replace(/\/intern\/login\/?$/, "").replace(/\/$/, "");
+  const baseUrl = getInternPortalBaseUrl();
   const activationUrl = params.isPasswordReset
     ? `${baseUrl}/intern/reset-password?token=${encodeURIComponent(rawToken)}`
     : `${baseUrl}/intern/activate?token=${encodeURIComponent(rawToken)}`;

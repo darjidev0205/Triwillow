@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { generateVerificationId } from "@/lib/ids";
+import { getCanonicalAppUrl } from "@/lib/app-url";
 import { createNotification, writeAuditLog } from "@/lib/auth/session";
 import { buildBrandedEmailHtml, sendTransactionalEmail } from "@/emails/send-email";
 import { generateCertificatePdfBuffer } from "@/lib/certificate-pdf";
@@ -12,20 +13,7 @@ import { formatOfferLetterDate } from "@/lib/pdf/offer-letter-pdf";
 export { generateCertificatePdfBuffer } from "@/lib/certificate-pdf";
 
 export function resolveVerificationBaseUrl(options?: { allowLocalhostInProd?: boolean }): string {
-  const raw =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000");
-
-  const normalized = raw.replace(/\/$/, "");
-  const isProd = process.env.NODE_ENV === "production" && !options?.allowLocalhostInProd;
-  if (isProd && /localhost|127\.0\.0\.1/i.test(normalized)) {
-    throw new Error(
-      "Production certificate issuance blocked: NEXT_PUBLIC_APP_URL cannot be localhost in production."
-    );
-  }
-  return normalized;
+  return getCanonicalAppUrl(options);
 }
 
 async function downloadCompanyAsset(storagePath: string | null): Promise<Uint8Array | null> {

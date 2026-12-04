@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import nodemailer from "nodemailer";
 import { brandConfig } from "@/config/brand";
+import { assertNoLocalhostInProductionEmail } from "@/lib/app-url";
 import { createAdminSupabaseClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 
 export type EmailTemplateName =
@@ -268,6 +269,7 @@ async function sendViaBrevoSmtp(params: SendEmailParams, from: string, replyTo?:
 }
 
 export async function sendTransactionalEmail(params: SendEmailParams): Promise<EmailDispatchResult> {
+  assertNoLocalhostInProductionEmail(params.html);
   const isTestEnv = process.env.NODE_ENV === "test";
   const allowInTest = process.env.ENABLE_EMAIL_IN_TEST === "true";
 

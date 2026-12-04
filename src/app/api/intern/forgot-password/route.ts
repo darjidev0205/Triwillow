@@ -6,6 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { sendTransactionalEmail } from "@/emails/send-email";
 import { getCompanySettings } from "@/services/offer-letter-service";
 import { logInternActivity } from "@/services/authorized-intern-service";
+import { getInternPortalBaseUrl } from "@/lib/app-url";
 import { normalizeInternEmail } from "@/validators/intern-phase1";
 
 export const runtime = "nodejs";
@@ -104,13 +105,7 @@ export async function POST(request: Request) {
     }
 
     const settings = await getCompanySettings();
-    const configuredBase =
-      process.env.INTERN_PORTAL_URL ||
-      process.env.NEXT_PUBLIC_INTERN_URL ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      request.headers.get("origin") ||
-      new URL(request.url).origin;
-    const baseUrl = configuredBase.replace(/\/intern\/login\/?$/, "").replace(/\/$/, "");
+    const baseUrl = getInternPortalBaseUrl();
 
     const targetUrl = isActivated
       ? `${baseUrl}/intern/reset-password?token=${encodeURIComponent(rawToken)}`

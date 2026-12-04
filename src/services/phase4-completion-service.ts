@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createNotification, writeAuditLog } from "@/lib/auth/session";
+import { getInternPortalBaseUrl } from "@/lib/app-url";
 import { buildBrandedEmailHtml, sendTransactionalEmail } from "@/emails/send-email";
 
 export type CompletionLifecycleStatus =
@@ -706,7 +707,7 @@ export async function finalizeProgramCompletion(params: {
   ]);
 
   if (params.internEmail) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = getInternPortalBaseUrl();
     try {
       await sendTransactionalEmail({
         to: params.internEmail,

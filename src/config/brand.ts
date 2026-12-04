@@ -5,16 +5,31 @@ export interface BrandPillar {
   description: string;
 }
 
+import { isProductionRuntime } from "@/lib/app-url";
+
+function resolveSafePublicUrl(envVar: string | undefined, fallback: string): string {
+  const val = envVar?.trim();
+  if (!val) return fallback;
+  if (isProductionRuntime() && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(val)) {
+    return fallback;
+  }
+  return val.replace(/\/+$/, "");
+}
+
+const prodDomainFallback = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//i, "")}`
+  : "https://triwillow.vercel.app";
+
 export const brandConfig = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || "Triwiilow",
   legalName: process.env.NEXT_PUBLIC_BRAND_LEGAL_NAME || "Triwiilow Technologies",
   tagline: process.env.NEXT_PUBLIC_BRAND_TAGLINE || "Build. Learn. Create. Grow.",
-  domain: process.env.NEXT_PUBLIC_APP_URL || "https://triwiilow.in",
+  domain: resolveSafePublicUrl(process.env.NEXT_PUBLIC_APP_URL, prodDomainFallback),
   urls: {
-    public: process.env.NEXT_PUBLIC_APP_URL || "https://triwiilow.in",
-    apply: process.env.NEXT_PUBLIC_APPLY_URL || "https://apply.triwiilow.in",
-    intern: process.env.NEXT_PUBLIC_INTERN_URL || "https://intern.triwiilow.in",
-    admin: process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.triwiilow.in",
+    public: resolveSafePublicUrl(process.env.NEXT_PUBLIC_APP_URL, prodDomainFallback),
+    apply: resolveSafePublicUrl(process.env.NEXT_PUBLIC_APPLY_URL, `${prodDomainFallback}/apply`),
+    intern: resolveSafePublicUrl(process.env.NEXT_PUBLIC_INTERN_URL, prodDomainFallback),
+    admin: resolveSafePublicUrl(process.env.NEXT_PUBLIC_ADMIN_URL, prodDomainFallback),
   },
   description:
     "We transform ambitious ideas into powerful digital solutions through technology, creativity and intelligent automation. From modern websites to AI-powered workflows, we help businesses build, scale and succeed.",

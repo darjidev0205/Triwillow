@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, StandardFonts, type PDFPage, type PDFFont } from "pdf-lib";
 import QRCode from "qrcode";
 import { brandConfig } from "@/config/brand";
+import { getCanonicalAppUrl } from "@/lib/app-url";
 import { formatDate } from "@/lib/utils";
 
 const BRAND_RED = rgb(234 / 255, 67 / 255, 53 / 255);
@@ -260,8 +261,7 @@ export async function generateCertificatePdfBuffer(cert: CertificatePdfInput): P
   // Scannable Verification QR Code (bottom-right)
   const baseUrl = (
     cert.verificationBaseUrl ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "http://localhost:3000"
+    getCanonicalAppUrl({ allowLocalhostInProd: Boolean(cert.isSample) })
   ).replace(/\/$/, "");
   const verifyUrl = `${baseUrl}/verify/${encodeURIComponent(cert.verification_id)}`;
   const qrDataUrl = await QRCode.toDataURL(verifyUrl, {

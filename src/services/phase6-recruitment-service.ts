@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { writeAuditLog } from "@/lib/auth/session";
+import { getCanonicalAppUrl, getInternPortalBaseUrl } from "@/lib/app-url";
 import { buildBrandedEmailHtml, sendTransactionalEmail } from "@/emails/send-email";
 import { createRazorpayPaymentLink, isPaymentsEnabled } from "@/services/razorpay";
 import {
@@ -129,7 +130,7 @@ export async function sendPaymentInvitationForApplication(params: {
   const inviteToken = crypto.randomBytes(20).toString("hex");
   const deadlineDays = campaign?.payment_deadline_days ?? 7;
   const deadlineAt = new Date(Date.now() + deadlineDays * 86400000).toISOString();
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const appUrl = getCanonicalAppUrl();
   let paymentUrl = `${appUrl}/pay/${inviteToken}`;
   let paymentLinkId: string | null = null;
 
@@ -328,7 +329,7 @@ export async function provisionInternAccountFromApplication(params: {
       }
 
       const startIso = (campaign?.official_start_date || new Date().toISOString()).slice(0, 10);
-      const origin = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+      const origin = getInternPortalBaseUrl();
       const actor = params.actorId || app.reviewer_id || "00000000-0000-0000-0000-000000000000";
       const created = await createAuthorizedIntern(
         {
@@ -363,7 +364,7 @@ export async function provisionInternAccountFromApplication(params: {
       internCode = created.intern.intern_id;
     }
 
-    const origin = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    const origin = getInternPortalBaseUrl();
     const invited = await sendAuthorizedInternInvite({
       authorizedInternId: authorizedInternId!,
       actorId: params.actorId || app.reviewer_id || "00000000-0000-0000-0000-000000000000",

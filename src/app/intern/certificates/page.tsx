@@ -8,6 +8,7 @@ import { evaluateProgramCompletionEligibility } from "@/services/phase4-completi
 import { InternPortalShell } from "@/components/intern/intern-portal-shell";
 import { GeometricCard } from "@/components/ui/geometric-primitives";
 import { CopyLinkButton } from "@/components/intern/copy-link-button";
+import { getCanonicalAppUrl } from "@/lib/app-url";
 
 export default async function InternCertificatesPage() {
   const ctx = await requireActiveInternContext();
@@ -42,7 +43,7 @@ export default async function InternCertificatesPage() {
 
   const isIssued = Boolean(issuedCert && ["issued", "reissued"].includes(issuedCert.status));
   const isRevoked = issuedCert?.status === "revoked";
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = getCanonicalAppUrl({ allowLocalhostInProd: true });
   const verifyUrl = issuedCert ? `${baseUrl}/verify/${issuedCert.verification_id}` : "";
   const qrDataUrl =
     isIssued && verifyUrl
