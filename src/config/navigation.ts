@@ -61,5 +61,6 @@ export const adminSidebarItems: NavItem[] = [
   { label: "Support Tickets", href: "/admin/support", permission: "support.manage" },
   { label: "Email Logs", href: "/admin/email-logs", permission: "settings.manage" },
   { label: "Integrations", href: "/admin/settings/integrations", permission: "settings.manage" },
+  { label: "System Health", href: "/admin/system-health", permission: "settings.manage" },
   { label: "Settings", href: "/admin/settings", permission: "settings.manage" },
 ];

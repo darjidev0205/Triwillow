@@ -72,6 +72,7 @@ const NAV_ICON_MAP: Record<string, LucideIcon> = {
   "/admin/recruitment/applications": ClipboardList,
   "/admin/recruitment/imports": FileText,
   "/admin/settings/integrations": Settings,
+  "/admin/system-health": ShieldCheck,
   "/admin/enrollments": BookOpen,
   "/admin/domains": Compass,
   "/admin/programs": Layers,
