@@ -1,31 +1,18 @@
-# Triwiilow / Tetravilo — Implementation Status
+# Triwiilow — Implementation Status
 
-> **Brand Configuration:** Centralized in `src/config/brand.ts` and `NEXT_PUBLIC_BRAND_NAME` (defaulting to **Triwiilow** to match the uploaded brand system & domain `triwillo.in`, configurable globally to **Tetravilo** or any brand name without component edits).
+> **Brand Configuration:** Centralized in `src/config/brand.ts` (`Triwiilow`, tagline `Build. Learn. Create. Grow.`), supporting subdomain URLs (`triwiilow.in`, `apply.triwiilow.in`, `intern.triwiilow.in`, `admin.triwiilow.in`) and local path-based equivalents.
 
-| Phase | Module / Feature | Status | Notes |
+| Area | Module / Feature | Status | Notes |
 |---|---|---|---|
-| Phase 1 | Repository & Next.js 15 App Router Setup | In Progress | Scaffolding Next.js, TypeScript, Tailwind CSS v4 |
-| Phase 1 | Brand Config & Design System (`brand.ts`, CSS tokens) | Not Started | Colors `#EA4335`, `#4285F4`, `#34A853`, `#FBBC05`, `#0B0D12` / `#FFFFFF` |
-| Phase 1 | Environment Configuration (`.env.example`) | Implemented | All Supabase, Resend, App, Brand, Security env vars documented |
-| Phase 1 | PostgreSQL Schema & Migrations | Not Started | Full normalized schema + versioning + constraints |
-| Phase 1 | Row Level Security (RLS) & Database Functions | Not Started | Least-privilege RLS, RBAC helpers, eligibility calculation |
-| Phase 1 | Seed Scripts (14 Services, 14 Domains, Projects, Roles) | Not Started | Realistic projects for all 14 domains |
-| Phase 2 | Public Navigation & Footer | Not Started | Desktop + mobile menu, brand mark |
-| Phase 2 | Homepage ("Founder in Motion" Hero + Sections) | Not Started | 3D glass UI carousel cards, Services Bento, Internships, FAQ |
-| Phase 2 | Dynamic Services System & Detail Pages | Not Started | `/services`, `/services/[slug]` |
-| Phase 2 | Internship Landing & Domain Detail Pages | Not Started | `/internships`, `/internships/[slug]` |
-| Phase 2 | Projects Portfolio, About, Contact, Blog, Legal | Not Started | `/projects`, `/about`, `/contact`, `/blog`, legal drafts |
-| Phase 2 | Client Enquiry System & Validation | Not Started | Rate-limited API, ref ID, Resend confirmation |
-| Phase 2 | SEO Foundation (`sitemap.ts`, `robots.ts`, Metadata) | Not Started | Structured data, noindex on portals |
-| Phase 3 | Supabase Auth (Register, Login, Reset, Verify) | Not Started | SSR cookies, middleware protection |
-| Phase 3 | RBAC & Permission Engine | Not Started | 7 default roles + custom roles + backend enforcement |
-| Phase 4 | Student Portal (`/dashboard/*`) | Not Started | Overview, Programs, Explore, Projects, Submissions, Progress, Certificates, Support, Profile, Settings |
-| Phase 4 | Project Submission System & Private Storage | Not Started | Versioned submissions, signed URLs, file validation |
-| Phase 5 | Admin & Mentor Portal (`/admin/*`) | Not Started | Full permission-gated modules |
-| Phase 5 | Mentor Evaluation & Rubric Scoring | Not Started | Configurable 100-pt rubric, override guard |
-| Phase 5 | Team Management, Invitations & Audit Logs | Not Started | Expiring invite tokens, immutable audit trail |
-| Phase 6 | Certificate Eligibility, Issuance & PDF/QR | Not Started | `pdf-lib` generator, `qrcode`, idempotent issuance |
-| Phase 6 | Public Certificate Verification (`/verify`) | Not Started | Privacy-safe, rate-limited verification |
-| Phase 7 | Business Modules, CMS, Notifications, Support, Email | Not Started | Enquiries CRM, CMS, Realtime/DB notifications, Resend templates |
-| Phase 8 | Unit, Integration & E2E Verification | Not Started | Typecheck, lint, Vitest, Playwright, production build |
-| Phase 8 | Deployment & Operations Documentation | Not Started | Supabase, Vercel, Cloudflare, Super Admin guide |
+| Public Site | Business-Only Navbar, Hero, Footer & Pages | Tested | Removed public internship/signup links; 4-color SVG brand mark; Hero updated (`Powering Digital Growth`) |
+| Public Site | 14 Services, Detail Pages & Client Enquiries | Implemented | Rate-limited enquiry API, reference ID, private attachments, Brevo/Resend confirmation |
+| Public Site | Direct Certificate Verification (`/verify`) | Tested | Privacy-safe public verification via direct link without advertising internship registration |
+| Database | Core Schema & RLS (`0001`, `0002`, `0003`) | Implemented | Normalized tables, versioning, audit log immutability, OTP table |
+| Database | Private Internship & Razorpay Migration (`0004`) | Implemented | Non-destructive: `recruitment_campaigns`, `payment_*`, `fee_waivers`, `refunds`, `intern_id_seq`, `intern_profiles`, `account_invitations`, private `resumes` bucket |
+| Campaigns | Token-Gated Campaign Applications (`/apply/[token]`, `/c/[token]`) | Tested | Program/fee/refund disclosure, PDF resume upload, Email OTP verification, no pre-account creation |
+| Payments | Razorpay Orders, Signature, Webhooks & Refunds | Tested | HMAC signature & webhook verification tested via Vitest; idempotent webhook deduplication; fee waivers |
+| Provisioning | Automatic `TRW-YYYY-XXXXXX` Intern ID & Account Provisioning | Implemented | Idempotent provisioning after verified payment/waiver; fixed/individual start modes; branded Welcome Email |
+| Private Login | Intern ID Login (`/intern/login`), Activation & Password Guard | Tested | No public registration link; brute-force rate limit; `must_change_password` enforced on layouts & APIs |
+| Admin Portal | Campaigns, Applications, Payments, Interns, Email Logs & Funnel | Implemented | Resume signed URL viewer, shortlist/approve/waiver/payment invite, refunds, suspension, audit logs |
+| Verification | Typecheck, ESLint, Vitest (16/16), Production Build, Playwright (16/16) | Tested | All automated checks passing after final code edits |
+| External Config | Supabase API Keys, Session Pooler, Razorpay Keys, Brevo Login | Blocked | Requires live credentials in `.env.local` and running SQL migrations `0001`–`0004` + `npm run db:seed` |
